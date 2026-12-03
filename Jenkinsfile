@@ -35,7 +35,7 @@ pipeline {
         }
 
         stage('4 - SonarQube') {
-            when { expression { false } }   // enable later
+            when { expression { false } }
             steps {
                 echo 'SonarQube analysis will be added here'
             }
