@@ -2,12 +2,17 @@ pipeline {
     agent any
 
     tools {
-        jdk 'JAVA_HOME'
+        jdk   'JAVA_HOME'
         maven 'MAVEN_HOME'
     }
 
+    environment {
+        COMPOSE_PROJECT_NAME = 'appgestion'
+    }
+
     stages {
-        stage('1 - Git Checkout') {
+
+        stage('1 - Git') {
             steps {
                 checkout scm
             }
@@ -16,15 +21,15 @@ pipeline {
         stage('2 - Build') {
             steps {
                 dir('backend') {
-                    sh 'mvn -B clean package -DskipTests'
+                    sh 'mvn clean package -DskipTests'
                 }
             }
         }
 
-        stage('3 - Test') {
+        stage('3 - Tests') {
             steps {
                 dir('backend') {
-                    sh 'mvn -B test'
+                    sh 'mvn test'
                 }
             }
             post {
@@ -34,17 +39,14 @@ pipeline {
             }
         }
 
-        stage('4 - SonarQube') {
-            when { expression { false } }
+        stage('4 - Docker Build') {
             steps {
-                echo 'SonarQube analysis will be added here'
+                sh 'docker compose build'
             }
         }
 
-        stage('5 - Docker') {
+        stage('5 - Docker Deploy') {
             steps {
-                sh 'docker compose build'
-                sh 'docker compose down || true'
                 sh 'docker compose up -d'
                 sh 'docker compose ps'
             }
